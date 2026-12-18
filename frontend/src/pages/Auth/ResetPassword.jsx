@@ -9,8 +9,13 @@ const { Title } = Typography;
 const { useBreakpoint } = Grid;
 
 // Live Vercel Backend URL with Vite Env fallback
+// const BACKEND_URL =
+//   import.meta.env.VITE_BACKEND_URL || "https://class-notes-with-chat-production.up.railway.app";
+
 const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL || "https://class-notes-with-chat-production.up.railway.app";
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_BACKEND_URL ||
+  "https://class-notes-backend.vercel.app";
 
 const ResetPassword = () => {
   const { token } = useParams();

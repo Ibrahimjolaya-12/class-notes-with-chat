@@ -7,8 +7,9 @@ import { useTheme } from "../../context/ThemeContext";
 
 const { Title } = Typography;
 const { useBreakpoint } = Grid;
-
-const BACKEND_URL = "https://class-notes-with-chat-production.up.railway.app";
+const BACKEND_URL =
+  import.meta.env.VITE_API_URL || "https://class-notes-backend.vercel.app";
+// const BACKEND_URL = "https://class-notes-with-chat-production.up.railway.app";
 // const BACKEND_URL = "https://class-notes-backend.vercel.app";
 // const BACKEND_URL = "http://localhost:5000";
 
@@ -24,7 +25,12 @@ const Login = () => {
   const onFinish = async (values) => {
     setLoading(true);
     try {
-      const identifier = values.identifier?.trim();
+      const identifier = (values.identifier || values.email || "").trim();
+      if (!identifier || !values.password) {
+        message.error("Email/AG Number and password are required.");
+        setLoading(false);
+        return;
+      }
       const sanitizedValues = {
         identifier,
         password: values.password,
@@ -33,6 +39,7 @@ const Login = () => {
         `${BACKEND_URL}/api/auth/login`,
         sanitizedValues,
         {
+          headers: { "Content-Type": "application/json" },
           withCredentials: true,
         },
       );
@@ -49,7 +56,7 @@ const Login = () => {
       console.error(error);
       message.error(
         error.response?.data?.message ||
-          "Invalid credentials, please try again.",
+        "Invalid credentials, please try again.",
       );
     } finally {
       setLoading(false);
