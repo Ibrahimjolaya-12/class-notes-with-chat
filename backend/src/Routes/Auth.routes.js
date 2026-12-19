@@ -58,6 +58,14 @@ router.post("/register", async (req, res) => {
 // LOGIN (Supports both Email and AG Number)
 router.post("/login", async (req, res) => {
   try {
+       console.log("========== LOGIN DEBUG ==========");
+
+    console.log("BODY:", req.body);
+    console.log("IDENTIFIER:", req.body?.identifier);
+    console.log("EMAIL:", req.body?.email);
+    console.log("PASSWORD EXISTS:", Boolean(req.body?.password));
+
+    console.log("=================================");
     const { identifier, email, password } = req.body;
     const loginField = (identifier || email || "").trim();
 
