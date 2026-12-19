@@ -92,7 +92,7 @@ app.use("/api/chats", chatRoutes);
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "ClassNotes Backend Server is running smoothly on Railway!",
+    message: "ClassNotes Backend Server is running smoothly on vercel!",
   });
 });
 

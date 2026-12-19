@@ -2215,8 +2215,7 @@ import { socket } from "../../utils/socket";
 import { useTheme } from "../../context/ThemeContext";
 
 const BACKEND_URL =
-  import.meta.env.VITE_API_URL ||
-  "https://class-notes-with-chat-production.up.railway.app";
+  import.meta.env.VITE_API_URL || "https://class-notes-backend.vercel.app";
 const EMOJI_REACTIONS = ["👍", "❤️", "😂", "😮", "😢"];
 
 // Voice Note Bubble component
