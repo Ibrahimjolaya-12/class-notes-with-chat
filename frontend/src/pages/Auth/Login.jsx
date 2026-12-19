@@ -1,5 +1,20 @@
-import { Button, Col, Form, Input, message, Row, Typography, Grid } from "antd";
-import { LockOutlined, UserOutlined } from "@ant-design/icons";
+
+import {
+  Button,
+  Col,
+  Form,
+  Input,
+  message,
+  Row,
+  Typography,
+  Grid,
+} from "antd";
+
+import {
+  LockOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+
 import axios from "axios";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
@@ -7,75 +22,201 @@ import { useTheme } from "../../context/ThemeContext";
 
 const { Title } = Typography;
 const { useBreakpoint } = Grid;
-const BACKEND_URL =
-  import.meta.env.VITE_API_URL || "https://class-notes-backend.vercel.app";
-// const BACKEND_URL = "https://class-notes-with-chat-production.up.railway.app";
-// const BACKEND_URL = "https://class-notes-backend.vercel.app";
-// const BACKEND_URL = "http://localhost:5000";
+
+// ================= API CONFIGURATION =================
+
+const BACKEND_URL = (
+  import.meta.env.VITE_API_URL ||
+  "https://class-notes-backend.vercel.app"
+).replace(/\/+$/, "");
+
+
+// ================= LOGIN COMPONENT =================
 
 const Login = () => {
+
   const navigate = useNavigate();
+
   const [loading, setLoading] = useState(false);
+
   const [form] = Form.useForm();
+
   const { isDarkMode } = useTheme();
 
   const screens = useBreakpoint();
+
   const isMobile = !screens.sm;
 
+
+  // ================= LOGIN FUNCTION =================
+
   const onFinish = async (values) => {
-    setLoading(true);
+
     try {
-      const identifier = (values.identifier || values.email || "").trim();
-      if (!identifier || !values.password) {
-        message.error("Email/AG Number and password are required.");
-        setLoading(false);
+
+      setLoading(true);
+
+      const identifier = (
+        values.identifier ||
+        values.email ||
+        ""
+      ).trim();
+
+      const password = values.password;
+
+      // Validate fields
+
+      if (!identifier || !password) {
+
+        message.error(
+          "Email/AG Number and password are required."
+        );
+
         return;
       }
-      const sanitizedValues = {
-        identifier,
-        password: values.password,
+
+      // Send both identifier and email for compatibility
+
+      const loginData = {
+        identifier: identifier,
+        email: identifier,
+        password: password,
       };
+
+      console.log("LOGIN API:", `${BACKEND_URL}/api/auth/login`);
+
+      console.log("LOGIN DATA:", {
+        identifier: loginData.identifier,
+        email: loginData.email,
+        passwordReceived: Boolean(loginData.password),
+      });
+
+      // API REQUEST
+
       const res = await axios.post(
         `${BACKEND_URL}/api/auth/login`,
-        sanitizedValues,
+        loginData,
         {
-          headers: { "Content-Type": "application/json" },
-          withCredentials: true,
-        },
-      );
-      if (res.data.success) {
-        localStorage.setItem("token", res.data.token);
-        if (res.data.user) {
-          localStorage.setItem("user", JSON.stringify(res.data.user));
+          headers: {
+            "Content-Type": "application/json",
+          },
+          timeout: 20000,
         }
-        message.success(res.data.message || "Logged in Successfully");
+      );
+
+      // SUCCESS RESPONSE
+
+      if (res.data.success && res.data.token) {
+
+        localStorage.setItem(
+          "token",
+          res.data.token
+        );
+
+        if (res.data.user) {
+
+          localStorage.setItem(
+            "user",
+            JSON.stringify(res.data.user)
+          );
+
+        }
+
+        message.success(
+          res.data.message || "Logged in Successfully"
+        );
+
         form.resetFields();
-        navigate("/dashboard");
+
+        navigate("/dashboard", {
+          replace: true,
+        });
+
+      } else {
+
+        message.error(
+          res.data.message || "Login failed"
+        );
+
       }
+
     } catch (error) {
-      console.error(error);
+
+      console.error("LOGIN ERROR:", error);
+
+      console.error(
+        "SERVER RESPONSE:",
+        error.response?.data
+      );
+
       message.error(
         error.response?.data?.message ||
-        "Invalid credentials, please try again.",
+        "Invalid credentials, please try again."
       );
+
     } finally {
+
       setLoading(false);
+
     }
+
   };
 
+
+  // ================= INPUT STYLE =================
+
+  const inputStyle = {
+
+    backgroundColor: isDarkMode
+      ? "#060713"
+      : "#ffffff",
+
+    borderColor: isDarkMode
+      ? "rgba(255, 255, 255, 0.12)"
+      : "#cbd5e1",
+
+    color: isDarkMode
+      ? "#ffffff"
+      : "#0f172a",
+
+    borderRadius: "8px",
+
+    transition: "all 0.3s ease",
+
+  };
+
+
+  // ================= UI =================
+
   return (
+
     <>
+
       <style>{`
+
         input:-webkit-autofill,
-        input:-webkit-autofill:hover, 
-        input:-webkit-autofill:focus, 
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus,
         input:-webkit-autofill:active {
-          -webkit-box-shadow: 0 0 0 1000px ${isDarkMode ? "#060713" : "#ffffff"} inset !important;
-          -webkit-text-fill-color: ${isDarkMode ? "#ffffff" : "#0f172a"} !important;
+
+          -webkit-box-shadow: 0 0 0 1000px ${
+            isDarkMode ? "#060713" : "#ffffff"
+          } inset !important;
+
+          -webkit-text-fill-color: ${
+            isDarkMode ? "#ffffff" : "#0f172a"
+          } !important;
+
           transition: background-color 5000s ease-in-out 0s;
-          caret-color: ${isDarkMode ? "#ffffff" : "#0f172a"};
+
+          caret-color: ${
+            isDarkMode ? "#ffffff" : "#0f172a"
+          };
+
         }
+
       `}</style>
+
 
       <Title
         level={3}
@@ -88,6 +229,8 @@ const Login = () => {
       >
         Welcome Back
       </Title>
+
+
       <p
         className="auth-subtitle"
         style={{
@@ -99,9 +242,20 @@ const Login = () => {
         Sign in to your study hub
       </p>
 
-      <Form layout="vertical" form={form} onFinish={onFinish}>
+
+      <Form
+        layout="vertical"
+        form={form}
+        onFinish={onFinish}
+        requiredMark={true}
+      >
+
         <Row gutter={[0, 4]}>
+
+          {/* EMAIL OR AG NUMBER */}
+
           <Col span={24}>
+
             <Form.Item
               label={
                 <span
@@ -113,36 +267,47 @@ const Login = () => {
                   Email or AG Number
                 </span>
               }
+
               name="identifier"
+
               rules={[
-                { required: true, message: "Please input your email or AG Number!" },
+                {
+                  required: true,
+                  message: "Please input your email or AG Number!",
+                },
               ]}
             >
+
               <Input
                 autoCapitalize="none"
                 autoCorrect="off"
-                spellCheck="false"
+                spellCheck={false}
+
                 prefix={
                   <UserOutlined
-                    style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
+                    style={{
+                      color: isDarkMode ? "#64748b" : "#94a3b8",
+                    }}
                   />
                 }
+
                 placeholder="student@gmail.com or 2025AG0000"
+
                 size="large"
-                style={{
-                  backgroundColor: isDarkMode ? "#060713" : "#ffffff",
-                  borderColor: isDarkMode
-                    ? "rgba(255, 255, 255, 0.12)"
-                    : "#cbd5e1",
-                  color: isDarkMode ? "#ffffff" : "#0f172a",
-                  borderRadius: "8px",
-                  transition: "all 0.3s ease",
-                }}
+
+                style={inputStyle}
+
               />
+
             </Form.Item>
+
           </Col>
 
+
+          {/* PASSWORD */}
+
           <Col span={24}>
+
             <Form.Item
               label={
                 <span
@@ -154,36 +319,57 @@ const Login = () => {
                   Password
                 </span>
               }
+
               name="password"
+
               rules={[
-                { required: true, message: "Please input your password!" },
+                {
+                  required: true,
+                  message: "Please input your password!",
+                },
               ]}
-              style={{ marginBottom: "8px" }}
+
+              style={{
+                marginBottom: "8px",
+              }}
             >
+
               <Input.Password
+
                 prefix={
                   <LockOutlined
-                    style={{ color: isDarkMode ? "#64748b" : "#94a3b8" }}
+                    style={{
+                      color: isDarkMode ? "#64748b" : "#94a3b8",
+                    }}
                   />
                 }
+
                 placeholder="••••••••"
+
                 size="large"
-                style={{
-                  backgroundColor: isDarkMode ? "#060713" : "#ffffff",
-                  borderColor: isDarkMode
-                    ? "rgba(255, 255, 255, 0.12)"
-                    : "#cbd5e1",
-                  color: isDarkMode ? "#ffffff" : "#0f172a",
-                  borderRadius: "8px",
-                  transition: "all 0.3s ease",
-                }}
+
+                style={inputStyle}
+
               />
+
             </Form.Item>
+
           </Col>
 
-          <Col span={24} style={{ textAlign: "right", marginBottom: "20px" }}>
+
+          {/* FORGOT PASSWORD */}
+
+          <Col
+            span={24}
+            style={{
+              textAlign: "right",
+              marginBottom: "20px",
+            }}
+          >
+
             <Link
               to="../forgot-password"
+
               style={{
                 color: isDarkMode ? "#818cf8" : "#4f46e5",
                 fontSize: "13px",
@@ -194,15 +380,21 @@ const Login = () => {
             >
               Forgot password?
             </Link>
+
           </Col>
 
+
+          {/* LOGIN BUTTON */}
+
           <Col span={24}>
+
             <Button
               type="primary"
               htmlType="submit"
               block
               size="large"
               loading={loading}
+
               style={{
                 background: "#6366f1",
                 borderColor: "#6366f1",
@@ -214,11 +406,18 @@ const Login = () => {
             >
               Sign In
             </Button>
+
           </Col>
+
         </Row>
+
       </Form>
+
     </>
+
   );
+
 };
+
 
 export default Login;
